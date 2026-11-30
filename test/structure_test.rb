@@ -42,6 +42,7 @@ class StructureTest < ActiveSupport::TestCase
     named = Publisher.create!(name: 'Named')
     blank = Publisher.create!(name: 'Blank')
     Publisher.where(id: blank.id).update_all(slug: nil) # rubocop:disable Rails/SkipsModelValidations
+    blank.reload
 
     assert_equal named.slug, structure.identify_value(named)
     assert_equal blank.id, structure.identify_value(blank)
