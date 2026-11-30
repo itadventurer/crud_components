@@ -23,6 +23,20 @@ class StructureTest < ActiveSupport::TestCase
     assert_instance_of CrudComponents::Fields::HasManyField, structure.field(:books)
   end
 
+  test 'a FriendlyId model is identified by its slug, an explicit identify_by wins' do
+    friendly = Class.new(Publisher) do
+      def self.name = 'FriendlyPublisher'
+      def self.friendly_id_config = Struct.new(:query_field).new('slug')
+    end
+    explicit = Class.new(friendly) do
+      def self.name = 'ExplicitPublisher'
+      crud_structure { identify_by :id }
+    end
+
+    assert_equal :slug, CrudComponents::Structure.new(friendly).identify_by
+    assert_equal :id, CrudComponents::Structure.for(explicit).identify_by
+  end
+
   test 'belongs_to arrives via the FK swap, has_many/habtm appended' do
     names = structure_of(Book).default_field_names
 

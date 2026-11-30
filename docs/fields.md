@@ -323,7 +323,7 @@ renders, filters or sorts.
 
 ```ruby
 label :title              # method or block; default: name → title → first string column → "Book #42"
-identify_by :slug         # default: :id
+identify_by :slug         # default: :id, or the slug column of a FriendlyId model
 search_in :title, :subtitle, :publisher   # default: the index's string/text fields + associations' labels
 icon 'book'               # default: guessed from the model name (config.model_icons), else none
 ```
