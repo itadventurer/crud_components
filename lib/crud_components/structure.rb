@@ -65,7 +65,7 @@ module CrudComponents
       @model = model
       @declarations = builder&.declarations || {}
       @label_decl = builder&.label_decl
-      @identify_by = builder&.identify_by_decl || :id
+      @identify_by = builder&.identify_by_decl || default_identify_by
       @icon_decl = builder&.icon_decl
       @admin_options = builder&.admin_decl
       @app_path_block = builder&.app_path_decl
@@ -75,6 +75,15 @@ module CrudComponents
       @declared_fieldsets = builder&.fieldsets || {}
       @fields = {}
       validate!
+    end
+
+    # A model that uses FriendlyId is addressed by its slug column unless it
+    # declares `identify_by`; any other model by its id.
+    def default_identify_by
+      return :id unless model.respond_to?(:friendly_id_config)
+
+      column = model.friendly_id_config.query_field.to_s
+      model.column_names.include?(column) ? column.to_sym : :id
     end
 
     # ── fields ───────────────────────────────────────────────────────────────
