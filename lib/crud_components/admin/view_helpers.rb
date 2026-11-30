@@ -38,7 +38,7 @@ module CrudComponents
 
       # What the ticked rows are identified by, for the form that deletes them.
       def admin_selected_values(records)
-        records.map { |record| record.public_send(CrudComponents::Structure.for(record.class).identify_by).to_s }
+        records.map { |record| CrudComponents::Structure.for(record.class).identify_value(record).to_s }
       end
 
       # One record a delete would take, named: an attachment names its file and

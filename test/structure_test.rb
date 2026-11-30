@@ -37,6 +37,20 @@ class StructureTest < ActiveSupport::TestCase
     assert_equal :id, CrudComponents::Structure.for(explicit).identify_by
   end
 
+  test 'a record with a blank identify_by value is identified by its primary key' do
+    structure = structure_of(Publisher)
+    named = Publisher.create!(name: 'Named')
+    blank = Publisher.create!(name: 'Blank')
+    Publisher.where(id: blank.id).update_all(slug: nil) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_equal named.slug, structure.identify_value(named)
+    assert_equal blank.id, structure.identify_value(blank)
+    assert_equal [named, blank], structure.identified_by(Publisher.order(:id), [named.slug, blank.id.to_s]).to_a
+    assert_equal [blank], CrudComponents.selected(Publisher.all, { selected: [blank.id] }).to_a
+    # a record that has a slug is not named by its id
+    assert_empty CrudComponents.selected(Publisher.all, { selected: [named.id] })
+  end
+
   test 'belongs_to arrives via the FK swap, has_many/habtm appended' do
     names = structure_of(Book).default_field_names
 

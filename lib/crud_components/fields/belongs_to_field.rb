@@ -86,7 +86,7 @@ module CrudComponents
         blank = values.delete(CrudComponents::NULL_FILTER_VALUE)
         parts = []
         if values.any?
-          parts << scope.where(name => target.where(target_structure.identify_by => values))
+          parts << scope.where(name => target_structure.identified_by(target, values))
           parts << like_subquery(scope, value) if value.is_a?(String)
         end
         parts << scope.where(reflection.foreign_key => nil) if blank
@@ -117,7 +117,7 @@ module CrudComponents
       private
 
       def choice_pair(record)
-        [target_structure.label_for(record).to_s, record.public_send(target_structure.identify_by)]
+        [target_structure.label_for(record).to_s, target_structure.identify_value(record)]
       end
 
       def filter_choice_scope(query)
