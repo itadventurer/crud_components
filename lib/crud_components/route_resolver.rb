@@ -104,8 +104,7 @@ module CrudComponents
       field = Structure.for(target).field(inverse.name)
       return nil unless field.filterable?
 
-      identify = Structure.for(owner.class).identify_by
-      { param: inverse.name, value: owner.public_send(identify) }
+      { param: inverse.name, value: Structure.for(owner.class).identify_value(owner) }
     rescue CrudComponents::DefinitionError
       nil
     end

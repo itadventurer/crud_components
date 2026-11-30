@@ -86,6 +86,23 @@ module CrudComponents
       model.column_names.include?(column) ? column.to_sym : :id
     end
 
+    # What identifies a record in a URL, a checkbox or a filter: its
+    # `identify_by` value, or its primary key when that value is blank (a slug
+    # column that was never filled).
+    def identify_value(record)
+      record.public_send(identify_by).presence || record.public_send(model.primary_key)
+    end
+
+    # The inverse of {#identify_value}: the records of `scope` that `values`
+    # name. A primary key only names a record whose `identify_by` value is
+    # blank, so a numeric slug never matches another record's id.
+    def identified_by(scope, values)
+      named = scope.where(identify_by => values)
+      return named if identify_by.to_s == model.primary_key.to_s
+
+      named.or(scope.where(identify_by => [nil, '']).where(model.primary_key => values))
+    end
+
     # ── fields ───────────────────────────────────────────────────────────────
     def field(name)
       @fields[name.to_sym] ||= resolve_field(name.to_sym)

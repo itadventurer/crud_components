@@ -5,6 +5,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+
+- **A record whose `identify_by` value is blank is identified by its primary key.** A slug column that was never filled used to give an empty checkbox value and an empty filter value, so bulk actions skipped the record silently and it could not be filtered on. Row checkboxes, belongs_to filter values, nested owner links and `CrudComponents.selected` now use the primary key for such a record, and resolve it back only among records whose `identify_by` value is blank.
+
 ### Added
 
 - **A FriendlyId model is identified by its slug.** Without an `identify_by` declaration, a model that uses `friendly_id` resolves URLs, filters and bulk selections by its slug column instead of the id. An explicit `identify_by` still wins.

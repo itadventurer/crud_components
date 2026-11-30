@@ -396,7 +396,7 @@ module CrudComponents
       # identify_by, resolved back with CrudComponents.selected.
       def select_param_name = "#{pn('selected')}[]"
 
-      def select_value(record) = record.public_send(structure.identify_by).to_s
+      def select_value(record) = structure.identify_value(record).to_s
 
       def columns_count
         fields.size + (selectable? ? 1 : 0) + (trailing_column? ? 1 : 0)
@@ -485,7 +485,7 @@ module CrudComponents
         return GROUP_NONE if value.nil?
 
         if @group_field.is_a?(Fields::BelongsToField)
-          value.public_send(Structure.for(value.class).identify_by).to_s
+          Structure.for(value.class).identify_value(value).to_s
         else
           value.to_s
         end

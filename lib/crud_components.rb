@@ -148,7 +148,7 @@ module CrudComponents
     def selected(scope, params, param: :selected)
       model = scope.respond_to?(:klass) ? scope.klass : scope
       values = Array(params[param]).flat_map { |v| v.to_s.split(',') }.map(&:strip).compact_blank
-      scope.where(Structure.for(model).identify_by => values)
+      Structure.for(model).identified_by(scope, values)
     end
 
     # The gem's stylesheet (the column-picker float styles), read once from the
